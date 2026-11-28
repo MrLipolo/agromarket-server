@@ -17,8 +17,17 @@ export const productSchema = z.object({
   price: z.coerce.number().positive('Цена должна быть больше 0').max(10_000_000),
   unit: z.string().trim().min(1).max(20).optional().transform((value) => value || undefined),
   image: z.string().trim().max(2048).optional().transform((value) => value || undefined),
+  stock: z.coerce.number().int().min(0).optional(),
 });
 
 export const productUpdateSchema = productSchema
   .partial()
   .refine((data) => Object.keys(data).length > 0, 'Нет полей для обновления');
+
+export const checkoutSchema = z.object({
+  items: z.array(z.object({
+    productId: z.coerce.number().int().positive(),
+    quantity: z.coerce.number().int().min(1).max(100),
+  })).min(1).max(50),
+  address: z.string().trim().min(5).max(200),
+});
